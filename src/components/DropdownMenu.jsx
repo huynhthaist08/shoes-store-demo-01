@@ -1,5 +1,5 @@
 import { PUBLIC_PATH } from "@/routes/path";
-import { Button, Dropdown } from "antd";
+import { Button, Dropdown, message } from "antd";
 import React from "react";
 import { FaBars, FaUserCircle } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
@@ -7,12 +7,18 @@ import { useNavigate } from "react-router-dom";
 const DropdownMenu = () => {
     const navigate = useNavigate();
 
-    const isLoggedIn = !!localStorage.getItem("accessToken");
+    // Kiểm tra xem có accessToken trong localStorage không
+    const isLoggedIn = !!localStorage.getItem("accessToken"); // !! true or false => isLoggedIn = true
 
     const handleLogout = () => {
-        localStorage.removeItem("accessToken");
-        localStorage.removeItem("user");
-        navigate(PUBLIC_PATH.HOME);
+        try {
+            // Xóa accessToken khỏi localStorage
+            localStorage.removeItem("accessToken");
+            message.success("Đăng xuất thành công!");
+            navigate(PUBLIC_PATH.HOME);
+        } catch (error) {
+            message.error("Đăng xuất thất bại!");
+        }
     };
 
     const guestItems = [
@@ -47,7 +53,7 @@ const DropdownMenu = () => {
                 menu={{ items: isLoggedIn ? userItems : guestItems }}
                 trigger={["click"]}
             >
-                <Button type="text">
+                <Button>
                     {isLoggedIn ? (
                         <FaUserCircle size={20} />
                     ) : (

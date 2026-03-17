@@ -7,4 +7,5 @@ export const PUBLIC_PATH = {
     PRODUCT: "san-pham",
     ABOUT: "gioi-thieu",
     PROFILE: "thong-tin-ca-nhan",
+    PRODUCT_DETAIL: "chi-tiet-san-pham/:id",
 };

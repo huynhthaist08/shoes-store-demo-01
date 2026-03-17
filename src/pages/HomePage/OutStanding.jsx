@@ -1,24 +1,25 @@
 import React, { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import axios from "axios";
 import { Pagination, Spin } from "antd";
+import { useProducts } from "@/hooks/useProducts";
+import { Link } from "react-router-dom";
 
 const Outstanding = () => {
-    const [currentPage, setCurrentPage] = useState(1);
+    const [page, setPage] = useState(1);
     const pageSize = 5;
 
-    const { data, isFetching } = useQuery({
-        queryKey: ["products"],
-        queryFn: () =>
-            axios.get("https://apistore.cybersoft.edu.vn/api/Product"),
-    });
+    // Lấy toàn bộ products
+    const { data, isLoading } = useProducts();
+    const products = data?.content || [];
 
-    // Lấy tối đa 10 sản phẩm từ API, nếu chưa có data -> trả về mảng rỗng
-    const products = data?.data?.content?.slice(0, 10) || [];
-    // Tính vị trí trang
-    const startIndex = (currentPage - 1) * pageSize;
-    // Cắt mảng theo trang
-    const currentProducts = products.slice(startIndex, startIndex + pageSize);
+    // Chỉ lấy 10 sản phẩm nổi bật
+    const outstandingProducts = products.slice(0, 10);
+
+    // Pagination frontend
+    const startIndex = (page - 1) * pageSize;
+    const currentProducts = outstandingProducts.slice(
+        startIndex,
+        startIndex + pageSize,
+    );
 
     return (
         <div className="py-5 px-10">
@@ -26,7 +27,7 @@ const Outstanding = () => {
                 Sản phẩm nổi bật
             </h2>
 
-            {isFetching ? (
+            {isLoading ? (
                 <div className="flex justify-center">
                     <Spin size="large" />
                 </div>
@@ -34,36 +35,39 @@ const Outstanding = () => {
                 <>
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
                         {currentProducts.map((shoe) => (
-                            <div
-                                key={shoe.id}
-                                className="border border-gray-300 shadow-sm p-3 rounded-md hover:shadow-md transition"
-                            >
-                                <img
-                                    src={shoe.image}
-                                    alt={shoe.name}
-                                    className="w-full h-35 object-cover rounded p-5"
-                                />
+                            <Link to={`/chi-tiet-san-pham/${shoe.id}`}>
+                                <div
+                                    key={shoe.id}
+                                    className="border border-gray-300 shadow-sm p-3 rounded-md hover:shadow-md transition cursor-pointer"
+                                >
+                                    <img
+                                        src={shoe.image}
+                                        alt={shoe.name}
+                                        className="w-full h-35 object-cover rounded"
+                                    />
 
-                                <div className="mt-2 space-y-1">
-                                    <p className="text-sm font-medium line-clamp-2">
-                                        {shoe.name}
-                                    </p>
+                                    <div className="mt-2 space-y-1">
+                                        <p className="text-sm font-medium line-clamp-2">
+                                            {shoe.name}
+                                        </p>
 
-                                    <p className="text-red-500 text-sm font-semibold">
-                                        ${shoe.price}
-                                    </p>
+                                        <p className="text-red-500 text-sm font-semibold">
+                                            ${shoe.price}
+                                        </p>
+                                    </div>
                                 </div>
-                            </div>
+                            </Link>
                         ))}
                     </div>
 
                     <div className="flex justify-center mt-8">
                         <Pagination
-                            current={currentPage}
+                            current={page}
                             pageSize={pageSize}
-                            total={products.length}
-                            onChange={(page) => setCurrentPage(page)}
+                            total={outstandingProducts.length}
+                            onChange={(page) => setPage(page)}
                             size="small"
+                            showSizeChanger={false}
                         />
                     </div>
                 </>
